@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spritpreise Raum Solothurn</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1rem; color: #1b1f24; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #ddd; text-align: left; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>Spritpreise Raum Solothurn</h1>
+<p><small id="info">Lade …</small></p>
+<table>
+  <thead><tr><th>Ort</th><th>Tankstelle</th><th class="n">95</th><th class="n">98</th><th class="n">Diesel</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p><small>Daten: tankbillig.ch (Community-Meldungen, ohne Gewähr). Rohdaten: <a href="preise.json">preise.json</a></small></p>
+<script>
+const f = v => v == null ? "–" : v.toFixed(2);
+const e = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+fetch("preise.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  document.getElementById("info").textContent =
+    "Stand: " + new Date(d.updated).toLocaleString("de-CH") + " · " + d.stations.length + " Tankstellen";
+  document.getElementById("rows").innerHTML = d.stations.map(s =>
+    `<tr><td>${e(s.town)}</td><td>${e(s.name)}<br><small>${e(s.address)}</small></td>` +
+    `<td class="n">${f(s.p95)}</td><td class="n">${f(s.p98)}</td><td class="n">${f(s.diesel)}</td></tr>`).join("");
+}).catch(() => { document.getElementById("info").textContent = "Daten konnten nicht geladen werden."; });
+</script>
+</body>
+</html>
